@@ -102,7 +102,7 @@ class UpdateManager(private val context: Context, private val json: Json, privat
                 ?.firstOrNull { it["name"]?.jsonPrimitive?.contentOrNull == BuildConfig.UPDATE_ASSET } ?: return@withContext null
             val notes = obj["body"]?.jsonPrimitive?.contentOrNull
             AppUpdate(code, tag.removePrefix("v"), asset["browser_download_url"]!!.jsonPrimitive.content,
-                notes?.replace("[required]", "")?.trim()?.take(600), notes?.contains("[required]") == true)
+                notes?.let(::cleanNotes)?.take(600), notes?.contains("[required]") == true)
         } finally { conn.disconnect() }
     }
 
@@ -154,3 +154,10 @@ class UpdateManager(private val context: Context, private val json: Json, privat
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }
+
+/** Keeps only user-facing text: drops markers, trailers and links that belong to the development history. */
+internal fun cleanNotes(raw: String): String? = raw.replace("[required]", "").lines()
+    .map { it.trimEnd() }
+    .filterNot { l -> l.startsWith("Co-Authored-By", true) || l.startsWith("Claude-Session", true) || l.startsWith("Signed-off-by", true) ||
+        l.contains("http://") || l.contains("https://") || l.contains("@anthropic", true) || l.contains("claude", true) }
+    .joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim().ifBlank { null }

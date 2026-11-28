@@ -182,9 +182,8 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: MED-K 1.0.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
-          body: |
-            MED-K 1.0.${{ github.run_number }}
-            ${{ github.event.head_commit.message }}
+          # user-facing Arabic notes shown in the in-app update dialog (edit RELEASE_NOTES.md; add "[required]" to force)
+          body_path: RELEASE_NOTES.md
           files: dist/*.apk
 
       - uses: actions/upload-artifact@v4
