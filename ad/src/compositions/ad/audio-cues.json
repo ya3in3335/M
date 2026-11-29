@@ -1,0 +1,14 @@
+[
+  { "src": "audio/bed.wav",    "at": 0,    "gain": 0.75 },
+  { "src": "audio/tick.wav",   "at": 10,   "gain": 0.7 },
+  { "src": "audio/tick.wav",   "at": 64,   "gain": 0.7 },
+  { "src": "audio/tick.wav",   "at": 124,  "gain": 0.7 },
+  { "src": "audio/tick.wav",   "at": 184,  "gain": 0.7 },
+  { "src": "audio/riser.wav",  "at": 240,  "gain": 0.6 },
+  { "src": "audio/impact.wav", "at": 300,  "gain": 1.0 },
+  { "src": "audio/whoosh.wav", "at": 462,  "gain": 0.7 },
+  { "src": "audio/whoosh.wav", "at": 822,  "gain": 0.7 },
+  { "src": "audio/whoosh.wav", "at": 1062, "gain": 0.7 },
+  { "src": "audio/impact.wav", "at": 1260, "gain": 0.8 },
+  { "src": "audio/chime.wav",  "at": 1330, "gain": 0.7 }
+]

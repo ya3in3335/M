@@ -1,0 +1,12 @@
+{
+  "width": 1080, "height": 1920, "fps": 60, "durationInFrames": 1440,
+  "bpm": 120, "framesPerBeat": 30, "framesPerBar": 120,
+  "scenes": {
+    "hook":      [0, 240],
+    "premise":   [240, 480],
+    "proof":     [480, 840],
+    "inventory": [840, 1080],
+    "trust":     [1080, 1260],
+    "lockup":    [1260, 1440]
+  }
+}

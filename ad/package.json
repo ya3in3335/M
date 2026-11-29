@@ -1,0 +1,4 @@
+{ "name": "medk-ad", "private": true, "type": "module",
+  "scripts": { "build": "node tools/build.mjs", "render": "node tools/render.mjs" },
+  "dependencies": { "react": "18.3.1", "react-dom": "18.3.1", "remotion": "4.0.242" },
+  "devDependencies": { "esbuild": "0.24.2" } }
