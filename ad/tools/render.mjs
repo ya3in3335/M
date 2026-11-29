@@ -28,16 +28,24 @@ await Promise.all(chunks.map(async (list) => {
 }));
 await browser.close();
 if (stills) process.exit(0);
-// encode + mix audio (cues in frames → ms)
+// encode + mix audio (cues in frames → ms). The music bed is side-chain ducked under the voice-over.
 const inputs = ["-framerate", String(spec.fps), "-i", "out/frames/f%05d.jpg"];
-const filters = []; let k = 1;
+const filters = []; const bed = [], vo = [], fx = []; let k = 1;
 for (const c of cues) {
   if (!existsSync("public/" + c.src)) continue;
   inputs.push("-i", "public/" + c.src);
   const ms = Math.round((c.at / spec.fps) * 1000);
-  filters.push(`[${k}:a]adelay=${ms}|${ms},volume=${c.gain}[a${k}]`); k++;
+  filters.push(`[${k}:a]adelay=${ms}|${ms},volume=${c.gain}[a${k}]`);
+  (c.role === "bed" ? bed : c.role === "vo" ? vo : fx).push(`[a${k}]`); k++;
 }
-const mix = `${filters.join(";")};${Array.from({ length: k - 1 }, (_, i) => `[a${i + 1}]`).join("")}amix=inputs=${k - 1}:normalize=0,alimiter=limit=0.95,atrim=0:${spec.durationInFrames / spec.fps}[aout]`;
+let mixIn = [...fx];
+if (vo.length && bed.length) {
+  filters.push(`${vo.join("")}amix=inputs=${vo.length}:normalize=0,asplit=2[vo][vokey]`);
+  filters.push(`${bed.join("")}amix=inputs=${bed.length}:normalize=0[bedmix]`);
+  filters.push(`[bedmix][vokey]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=450:makeup=1[bedduck]`);
+  mixIn.push("[bedduck]", "[vo]");
+} else mixIn.push(...bed, ...vo);
+const mix = `${filters.join(";")};${mixIn.join("")}amix=inputs=${mixIn.length}:normalize=0,alimiter=limit=0.95,atrim=0:${spec.durationInFrames / spec.fps}[aout]`;
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", mix, "-map", "0:v", "-map", "[aout]",
   "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
   "out/final_advertisement.mp4"], { stdio: "inherit" });

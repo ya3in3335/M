@@ -38,15 +38,15 @@ for b in range(bars):
         s0 = a0 + int(k * BEAT * SR); n = int(BEAT * SR); tk = np.arange(n) / SR
         if s0 + n <= N: sub[s0:s0 + n] += np.sin(2 * np.pi * root * tk) * env(n, 0.004, 0.22) * 0.9
 # filter opens across the runtime (brighter after the logo slam)
-opening = np.interp(t, [0, 5, 6, DUR], [0.02, 0.05, 0.12, 0.2])
+opening = np.interp(t, [0, 7.4, 8.2, DUR], [0.02, 0.05, 0.12, 0.2])
 padf = np.empty_like(pad); acc = 0.0
 for i in range(N): acc += opening[i] * (pad[i] - acc); padf[i] = acc
-# kick + hats (drums enter at the slam, 6 s)
+# kick + hats (drums enter at the logo slam, ~8 s)
 kick = np.zeros(N); hat = np.zeros(N)
 nb = int(DUR / BEAT)
 for k in range(nb):
     s0 = int(k * BEAT * SR); n = int(0.35 * SR)
-    if k * BEAT >= 6 and s0 + n <= N:
+    if k * BEAT >= 8 and s0 + n <= N:
         tk = np.arange(n) / SR; f = 50 + 110 * np.exp(-tk * 30)
         kick[s0:s0 + n] += np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.12)
     h0 = int((k + 0.5) * BEAT * SR); hn = int(0.06 * SR)

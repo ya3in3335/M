@@ -1,14 +1,99 @@
 [
-  { "src": "audio/bed.wav",    "at": 0,    "gain": 0.75 },
-  { "src": "audio/tick.wav",   "at": 10,   "gain": 0.7 },
-  { "src": "audio/tick.wav",   "at": 64,   "gain": 0.7 },
-  { "src": "audio/tick.wav",   "at": 124,  "gain": 0.7 },
-  { "src": "audio/tick.wav",   "at": 184,  "gain": 0.7 },
-  { "src": "audio/riser.wav",  "at": 240,  "gain": 0.6 },
-  { "src": "audio/impact.wav", "at": 300,  "gain": 1.0 },
-  { "src": "audio/whoosh.wav", "at": 462,  "gain": 0.7 },
-  { "src": "audio/whoosh.wav", "at": 822,  "gain": 0.7 },
-  { "src": "audio/whoosh.wav", "at": 1062, "gain": 0.7 },
-  { "src": "audio/impact.wav", "at": 1260, "gain": 0.8 },
-  { "src": "audio/chime.wav",  "at": 1330, "gain": 0.7 }
+ {
+  "src": "audio/bed.wav",
+  "at": 0,
+  "gain": 0.7,
+  "role": "bed"
+ },
+ {
+  "src": "audio/vo1.wav",
+  "at": 12,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/vo2.wav",
+  "at": 372,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/vo3.wav",
+  "at": 890,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/vo4.wav",
+  "at": 1212,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/vo5.wav",
+  "at": 1572,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/vo6.wav",
+  "at": 1932,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/tick.wav",
+  "at": 45,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/tick.wav",
+  "at": 135,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/tick.wav",
+  "at": 255,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/riser.wav",
+  "at": 428,
+  "gain": 0.55
+ },
+ {
+  "src": "audio/impact.wav",
+  "at": 488,
+  "gain": 0.95
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 702,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 870,
+  "gain": 0.45
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 1182,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 1542,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/impact.wav",
+  "at": 1920,
+  "gain": 0.75
+ },
+ {
+  "src": "audio/chime.wav",
+  "at": 2100,
+  "gain": 0.65
+ }
 ]

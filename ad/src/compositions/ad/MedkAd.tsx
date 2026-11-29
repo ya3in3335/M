@@ -56,11 +56,11 @@ const Particles: React.FC<{ strength?: number }> = ({ strength = 1 }) => {
 };
 
 // ---------------------------------------------------------------------------------------------- 1. Hook
+// "at" = local frame where the voice says the words (vo1 starts at frame 12)
 const HOOK_WORDS = [
-  { t: "جواهر فري فاير؟", c: C.gaming },
-  { t: "شدات ببجي؟", c: C.gaming },
-  { t: "اشتراك نتفليكس؟", c: C.subs },
-  { t: "حسابات وعملات؟", c: C.p2p },
+  { t: "جواهر فري فاير؟", c: C.gaming, at: 45, len: 90 },
+  { t: "شدات ببجي؟", c: C.gaming, at: 135, len: 120 },
+  { t: "اشتراك نتفليكس؟", c: C.subs, at: 255, len: 105 },
 ];
 const Hook: React.FC = () => {
   const f = useLocalFrame();
@@ -70,11 +70,11 @@ const Hook: React.FC = () => {
       <div style={{ position: "absolute", top: 560, fontFamily: F.body, fontWeight: 700, fontSize: 54, color: C.mute,
         opacity: interpolate(f, [0, 14], [0, 1], clamp) }}>تحب تشارجي…</div>
       {HOOK_WORDS.map((w, i) => {
-        const at = 10 + i * BEAT * 2 - (i > 0 ? 6 : 0);
+        const at = w.at;
         const local = f - at;
-        if (local < -2 || local > BEAT * 2 + 6) return null;
+        if (local < -2 || local > w.len + 6) return null;
         const s = spring({ frame: local, fps, config: { damping: 11, stiffness: 190, mass: 0.7 } });
-        const out = interpolate(local, [BEAT * 2 - 6, BEAT * 2 + 4], [0, 1], clamp);
+        const out = i === HOOK_WORDS.length - 1 ? 0 : interpolate(local, [w.len - 6, w.len + 4], [0, 1], clamp);
         const flash = local < 0 ? 0 : interpolate(local, [0, 6], [0.55, 0], clamp);
         return (
           <React.Fragment key={i}>
@@ -91,8 +91,8 @@ const Hook: React.FC = () => {
       })}
       {/* beat ticks */}
       <div style={{ position: "absolute", bottom: 520, display: "flex", gap: 18 }}>
-        {[0, 1, 2, 3].map((i) => {
-          const on = f >= 10 + i * BEAT * 2 - (i > 0 ? 6 : 0);
+        {HOOK_WORDS.map((w, i) => {
+          const on = f >= w.at;
           return <div key={i} style={{ width: on ? 64 : 22, height: 10, borderRadius: 6, background: on ? C.violet : "rgba(255,255,255,.15)" }} />;
         })}
       </div>
@@ -104,12 +104,12 @@ const Hook: React.FC = () => {
 const Premise: React.FC = () => {
   const f = useLocalFrame();
   const { fps } = useVideoConfig();
-  const SLAM = 60;                       // = global 300, on the beat
-  const pre = interpolate(f, [0, 30, SLAM - 4, SLAM], [0, 1, 1, 0], clamp);
+  const SLAM = 128;                      // = global 488: the voice says "ميد كي"
+  const pre = interpolate(f, [10, 34, SLAM - 4, SLAM], [0, 1, 1, 0], clamp);
   const s = f < SLAM ? 0 : spring({ frame: f - SLAM, fps, config: { damping: 9, stiffness: 160, mass: 0.8 } });
   const ring = f < SLAM ? 0 : interpolate(f - SLAM, [0, 50], [0, 1], { ...clamp, easing: outExpo });
   const flash = f < SLAM ? 0 : interpolate(f - SLAM, [0, 8], [0.85, 0], clamp);
-  const sub = interpolate(f, [SLAM + 36, SLAM + 60], [0, 1], { ...clamp, easing: outExpo });
+  const sub = interpolate(f, [210, 236], [0, 1], { ...clamp, easing: outExpo });
   const shake = f >= SLAM && f < SLAM + 14 ? Math.sin((f - SLAM) * 2.6) * (14 - (f - SLAM)) : 0;
   return (
     <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", transform: `translate(${shake}px, ${shake * 0.6}px)` }}>
@@ -165,15 +165,15 @@ const Callout: React.FC<{ text: React.ReactNode; at: number; until?: number; x: 
 
 const Proof: React.FC = () => {
   const f = useLocalFrame();
-  const swap = interpolate(f, [170, 200], [0, 1], { ...clamp, easing: inOutCubic });
+  const swap = interpolate(f, [150, 180], [0, 1], { ...clamp, easing: inOutCubic });
   const enter = interpolate(f, [0, 50], [0, 1], { ...clamp, easing: outExpo });
-  const ry = interpolate(f, [0, 360], [-16, 10]);
-  const scroll2 = interpolate(f, [200, 330], [0, 430], { ...clamp, easing: inOutCubic });
+  const ry = interpolate(f, [0, 480], [-16, 10]);
+  const scroll2 = interpolate(f, [200, 380], [0, 300], { ...clamp, easing: inOutCubic });
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <div style={{ position: "absolute", top: 230, width: 1000, textAlign: "center", fontFamily: F.display, fontSize: 70, color: C.white, lineHeight: 1.5,
         opacity: enter }}>
-        {f < 185 ? <>اختار <span style={{ color: C.violet }}>الخدمة</span></> : <>اختار <span style={{ color: C.violet }}>الباقة</span></>}
+        {f < 165 ? <>اختار <span style={{ color: C.violet }}>الخدمة</span></> : <>اختار <span style={{ color: C.violet }}>الباقة</span></>}
       </div>
       <div style={{ position: "absolute", top: 420, perspective: 1600 }}>
         <div style={{ transform: `translateY(${(1 - enter) * 500}px) rotateY(${ry}deg) rotateX(4deg)`, transformStyle: "preserve-3d", position: "relative" }}>
@@ -181,10 +181,11 @@ const Proof: React.FC = () => {
           <div style={{ position: "absolute", top: 0, opacity: swap }}><Phone src="img/packages.png" scroll={scroll2} /></div>
         </div>
       </div>
-      <Callout text="شحن الألعاب" at={70} until={160} x={230} y={760} color={C.gaming[0]} />
-      <Callout text="اشتراكات التطبيقات" at={100} until={160} x={830} y={1000} color={C.subs[0]} />
-      <Callout text={<>باقات <Latin>100 · 310 · 520</Latin> جوهرة</>} at={205} x={380} y={1180} color={C.violet} />
-      <Callout text={<>اكتب <Latin>ID</Latin> اللاعب</>} at={245} x={820} y={1360} color={C.p2p[0]} />
+      <Callout text="شحن الألعاب" at={50} until={140} x={230} y={760} color={C.gaming[0]} />
+      <Callout text="اشتراكات التطبيقات" at={80} until={140} x={830} y={1000} color={C.subs[0]} />
+      <Callout text={<>باقات <Latin>100 · 310 · 520</Latin> جوهرة</>} at={185} x={380} y={1180} color={C.violet} />
+      <Callout text="خلّص بطريقتك" at={300} x={300} y={1520} color={C.gaming[0]} />
+      <Callout text={<>اكتب <Latin>ID</Latin> اللاعب</>} at={235} x={820} y={1360} color={C.p2p[0]} />
     </AbsoluteFill>
   );
 };
@@ -207,7 +208,8 @@ const Inventory: React.FC = () => {
         <div style={{ fontFamily: F.display, fontSize: 76, color: C.paperInk, lineHeight: 1.4 }}>خدماتنا</div>
         <div style={{ fontFamily: F.body, fontWeight: 700, fontSize: 38, color: "#6B5E86", marginBottom: 40 }}>كلش رقمي، كلش مضمون</div>
         {CATS.map((k, i) => {
-          const a = interpolate(f, [22 + i * 12, 52 + i * 12], [0, 1], { ...clamp, easing: outExpo });
+          const t0 = [20, 70, 125, 175, 240][i];   // vo4: الألعاب، الاشتراكات، الحسابات، والعملات الرقمية
+          const a = interpolate(f, [t0, t0 + 30], [0, 1], { ...clamp, easing: outExpo });
           return (
             <div key={i} style={{ display: "flex", alignItems: "center", gap: 30, padding: "24px 28px", marginBottom: 22, borderRadius: 34,
               background: "#FFFFFF", boxShadow: "0 1px 3px rgba(26,16,48,.08), 0 14px 30px rgba(26,16,48,.08)",
@@ -242,7 +244,7 @@ const Trust: React.FC = () => {
         آمن <span style={{ color: C.violet }}>وسريع</span>
       </div>
       {TRUST.map((k, i) => {
-        const s = spring({ frame: f - 10 - i * BEAT, fps, config: { damping: 12, stiffness: 150 } });
+        const s = spring({ frame: f - 14 - i * 90, fps, config: { damping: 12, stiffness: 150 } });
         return (
           <div key={i} style={{ position: "absolute", top: 560 + i * 300, width: 900, height: 250, borderRadius: 48, direction: "rtl",
             background: "linear-gradient(180deg, rgba(36,28,52,.95), rgba(18,14,27,.95))", border: `2px solid ${k.c[0]}55`,
@@ -268,8 +270,8 @@ const Lockup: React.FC = () => {
   const { fps } = useVideoConfig();
   const s = spring({ frame: f, fps, config: { damping: 12, stiffness: 120 } });
   const sweep = interpolate(f, [40, 90], [-0.3, 1.3], clamp);
-  const cta = spring({ frame: f - 70, fps, config: { damping: 10, stiffness: 170 } });
-  const pulse = 1 + 0.03 * Math.sin(Math.max(0, f - 100) / 6);
+  const cta = spring({ frame: f - 175, fps, config: { damping: 10, stiffness: 170 } });
+  const pulse = 1 + 0.03 * Math.sin(Math.max(0, f - 210) / 6);
   return (
     <AbsoluteFill style={{ alignItems: "center" }}>
       <div style={{ position: "absolute", top: 360, transform: `scale(${0.7 + 0.3 * s})`, opacity: Math.min(1, s * 1.5) }}>
@@ -294,7 +296,7 @@ const Lockup: React.FC = () => {
           background: `linear-gradient(90deg, ${C.nova[0]}, ${C.nova[1]})`, WebkitBackgroundClip: "text", color: "transparent" }}>nova</span></Latin>
       </div>
       <div style={{ position: "absolute", top: 1100, fontFamily: F.body, fontWeight: 700, fontSize: 42, color: C.mute,
-        opacity: interpolate(f, [40, 60], [0, 1], clamp) }}>
+        opacity: interpolate(f, [70, 92], [0, 1], clamp) }}>
         بالتعاون مع فريق <Latin>appnova dz</Latin>
       </div>
       <div style={{ position: "absolute", top: 1260, transform: `scale(${(0.6 + 0.4 * cta) * pulse})`, opacity: Math.min(1, cta * 1.6),
@@ -337,7 +339,7 @@ const Hud: React.FC = () => {
 };
 
 /** Camera: one continuous move over the whole piece (scale + slow roll), blur from its own velocity. */
-const POSE = [[0, 1.0, 0], [240, 1.04, -0.6], [480, 1.0, 0.4], [840, 1.02, -0.3], [1080, 1.0, 0.3], [1260, 1.03, 0], [1440, 1.0, 0]];
+const POSE = [[0, 1.0, 0], [360, 1.04, -0.6], [720, 1.0, 0.4], [1200, 1.02, -0.3], [1560, 1.0, 0.3], [1920, 1.03, 0], [2280, 1.0, 0]];
 function pose(f: number) {
   const fs = POSE.map((p) => p[0]);
   return { s: interpolate(f, fs, POSE.map((p) => p[1]), { ...clamp, easing: inOutCubic }), r: interpolate(f, fs, POSE.map((p) => p[2]), clamp) };
