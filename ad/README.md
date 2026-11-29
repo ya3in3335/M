@@ -12,7 +12,7 @@
 - الإيقاع 120 BPM: كل مشهد يبدأ على بداية مازورة (120 إطار). كل الأرقام في `src/compositions/ad/spec.json`.
 - الألوان من تطبيق MED-K نفسه؛ الخطوط: Reem Kufi (عناوين)، Cairo (نصوص، خط التطبيق)، Inter (لاتيني) — كلها OFL.
 - الصوت مُولَّد بالكود (`tools/make_audio.py`): موسيقى A minor + مؤثرات؛ مواضعها في `audio-cues.json` ويقرؤها Remotion والمُصيِّر معاً.
-- التعليق الصوتي: Fish Audio (صوت «Algeria ads»، نموذج s2.1-pro-free)، جملة لكل مشهد (`public/audio/vo1..6.wav`، النص في `tools/vo-lines.tsv`). الحركات مضبوطة على كلمات الصوت (ضربة الشعار على «ميد كي»). الموسيقى تنخفض تلقائياً تحت الصوت (sidechain).
+- التعليق الصوتي: Fish Audio (صوت «DZ» الجزائري للإعلانات، نموذج s2.1-pro-free) بالدارجة، جملة لكل مشهد (`public/audio/vo1..6.wav`، النص في `tools/vo-lines.tsv`). بدون موسيقى: كلام + مؤثرات حركة فقط (hit، pop، swish، shimmer، impact، riser، chime)، كل مؤثر على حركته. الصوت مضبوط على -14 LUFS.
 
 ## التصيير
 - Remotion: `npx remotion render src/index.ts MedkAd out/final_advertisement.mp4`

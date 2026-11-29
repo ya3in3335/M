@@ -45,7 +45,7 @@ if (vo.length && bed.length) {
   filters.push(`[bedmix][vokey]sidechaincompress=threshold=0.02:ratio=10:attack=15:release=450:makeup=1[bedduck]`);
   mixIn.push("[bedduck]", "[vo]");
 } else mixIn.push(...bed, ...vo);
-const mix = `${filters.join(";")};${mixIn.join("")}amix=inputs=${mixIn.length}:normalize=0,alimiter=limit=0.95,atrim=0:${spec.durationInFrames / spec.fps}[aout]`;
+const mix = `${filters.join(";")};${mixIn.join("")}amix=inputs=${mixIn.length}:normalize=0,loudnorm=I=-14:TP=-1.2:LRA=11,atrim=0:${spec.durationInFrames / spec.fps}[aout]`;
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", mix, "-map", "0:v", "-map", "[aout]",
   "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
   "out/final_advertisement.mp4"], { stdio: "inherit" });

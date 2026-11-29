@@ -76,3 +76,22 @@ n = int(1.6 * SR); tk = np.arange(n) / SR
 chime = sum(np.sin(2 * np.pi * note(m) * tk) * env(n, 0.003, 0.6 - i * 0.1) for i, m in enumerate((81, 88, 93)))
 write("chime", chime / np.abs(chime).max() * 0.6)
 print("audio ok", DUR)
+
+# ---- extra motion one-shots: hit (word slam), pop (callout), swish (slide), shimmer (light sweep)
+n = int(0.45 * SR); tk = np.arange(n) / SR
+hit = np.sin(2 * np.pi * np.cumsum(70 + 260 * np.exp(-tk * 40)) / SR) * env(n, 0.001, 0.09)
+hit += (rng.standard_normal(n) - lp(rng.standard_normal(n), 0.15)) * env(n, 0.0005, 0.03) * 0.6
+write("hit", hit / np.abs(hit).max() * 0.9)
+n = int(0.18 * SR); tk = np.arange(n) / SR
+pop = np.sin(2 * np.pi * np.cumsum(380 + 900 * np.exp(-tk * 35)) / SR) * env(n, 0.001, 0.05)
+write("pop", pop / np.abs(pop).max() * 0.75)
+n = int(0.35 * SR); tk = np.arange(n) / SR; nz = rng.standard_normal(n)
+k = np.interp(tk, [0, 0.12, 0.35], [0.05, 0.5, 0.05]); y = np.empty(n); acc = 0.0
+for i in range(n): acc += k[i] * (nz[i] - acc); y[i] = acc
+y = (nz - y) * np.sin(np.pi * tk / tk[-1]) ** 2
+write("swish", y / np.abs(y).max() * 0.55)
+n = int(0.9 * SR); tk = np.arange(n) / SR
+sh = sum(np.sin(2 * np.pi * f * tk + i) for i, f in enumerate((2637, 3136, 3951, 4699))) * np.sin(np.pi * tk / tk[-1]) ** 2
+sh *= 0.5 + 0.5 * np.sin(2 * np.pi * 14 * tk)
+write("shimmer", sh / np.abs(sh).max() * 0.35)
+print("motion sfx ok")
