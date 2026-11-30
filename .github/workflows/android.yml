@@ -67,6 +67,20 @@ jobs:
       VERSION_NAME: 1.0.${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # needed to see which files the push changed
+
+      # Publish an in-app update ONLY when the app itself changed (not for ads, docs or server-only pushes),
+      # otherwise every push would tell users "a new update is available".
+      - name: Did the app change?
+        id: appchg
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" != "push" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" | grep -E '^(app/src/|app/build\.gradle\.kts|app/proguard-rules\.pro|app/google-services\.json|gradle/|build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|RELEASE_NOTES\.md)' || true)
+          else CHANGED=first-push; fi
+          if [ -n "$CHANGED" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; echo "App changed:"; echo "$CHANGED"; else echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No app change — no update will be published."; fi
 
       - uses: actions/setup-java@v4
         with:
@@ -167,7 +181,7 @@ jobs:
       # match BuildConfig.UPDATE_ASSET of each variant. All builds share app/keys/medk-debug.keystore,
       # so each APK installs as an update over the previous one.
       - name: Prepare release assets
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.appchg.outputs.changed == 'true'
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/storeProd/release/*.apk dist/MED-K.apk
@@ -176,7 +190,7 @@ jobs:
           cp app/build/outputs/apk/adminDemo/release/*.apk dist/MED-K-Admin-Demo.apk
 
       - name: Publish release (in-app update source)
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.appchg.outputs.changed == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
