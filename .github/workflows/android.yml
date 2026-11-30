@@ -75,11 +75,13 @@ jobs:
       - name: Did the app change?
         id: appchg
         run: |
-          BEFORE="${{ github.event.before }}"
           if [ "${{ github.event_name }}" != "push" ]; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            CHANGED=$(git diff --name-only "$BEFORE" "${{ github.sha }}" | grep -E '^(app/src/|app/build\.gradle\.kts|app/proguard-rules\.pro|app/google-services\.json|gradle/|build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|RELEASE_NOTES\.md)' || true)
-          else CHANGED=first-push; fi
+          # compare with the LAST PUBLISHED update (not the previous push), so a cancelled run never loses an app change
+          LAST=$(git tag --list 'v1.0.*' --sort=-v:refname | head -1)
+          if [ -n "$LAST" ]; then
+            CHANGED=$(git diff --name-only "$LAST" "${{ github.sha }}" | grep -E '^(app/src/|app/build\.gradle\.kts|app/proguard-rules\.pro|app/google-services\.json|gradle/|build\.gradle\.kts|settings\.gradle\.kts|gradle\.properties|RELEASE_NOTES\.md)' || true)
+          else CHANGED=first-release; fi
+          echo "Last published update: ${LAST:-none}"
           if [ -n "$CHANGED" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; echo "App changed:"; echo "$CHANGED"; else echo "changed=false" >> "$GITHUB_OUTPUT"; echo "No app change — no update will be published."; fi
 
       - uses: actions/setup-java@v4
