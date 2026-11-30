@@ -1,0 +1,188 @@
+[
+ {
+  "src": "audio/svo1.wav",
+  "at": 12,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/svo2.wav",
+  "at": 372,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/svo3.wav",
+  "at": 612,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/svo4.wav",
+  "at": 972,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/svo5.wav",
+  "at": 1332,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/svo6.wav",
+  "at": 1572,
+  "gain": 1.0,
+  "role": "vo"
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 30,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 62,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 94,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 126,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 158,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 190,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/hit.wav",
+  "at": 200,
+  "gain": 0.9
+ },
+ {
+  "src": "audio/swish.wav",
+  "at": 192,
+  "gain": 0.5
+ },
+ {
+  "src": "audio/riser.wav",
+  "at": 310,
+  "gain": 0.55
+ },
+ {
+  "src": "audio/impact.wav",
+  "at": 380,
+  "gain": 0.9
+ },
+ {
+  "src": "audio/hit.wav",
+  "at": 456,
+  "gain": 0.85
+ },
+ {
+  "src": "audio/shimmer.wav",
+  "at": 470,
+  "gain": 0.5
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 584,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 670,
+  "gain": 0.8
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 750,
+  "gain": 0.8
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 830,
+  "gain": 0.8
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 944,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/hit.wav",
+  "at": 980,
+  "gain": 0.8
+ },
+ {
+  "src": "audio/swish.wav",
+  "at": 1112,
+  "gain": 0.65
+ },
+ {
+  "src": "audio/swish.wav",
+  "at": 1156,
+  "gain": 0.65
+ },
+ {
+  "src": "audio/swish.wav",
+  "at": 1200,
+  "gain": 0.65
+ },
+ {
+  "src": "audio/whoosh.wav",
+  "at": 1304,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 1338,
+  "gain": 0.9
+ },
+ {
+  "src": "audio/chime.wav",
+  "at": 1340,
+  "gain": 0.45
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 1453,
+  "gain": 0.8
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 1488,
+  "gain": 0.7
+ },
+ {
+  "src": "audio/impact.wav",
+  "at": 1560,
+  "gain": 0.85
+ },
+ {
+  "src": "audio/shimmer.wav",
+  "at": 1600,
+  "gain": 0.6
+ },
+ {
+  "src": "audio/pop.wav",
+  "at": 1693,
+  "gain": 0.9
+ },
+ {
+  "src": "audio/chime.wav",
+  "at": 1696,
+  "gain": 0.7
+ }
+]

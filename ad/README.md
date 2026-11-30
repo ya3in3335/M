@@ -17,3 +17,17 @@
 ## التصيير
 - Remotion: `npx remotion render src/index.ts MedkAd out/final_advertisement.mp4`
 - بدون إنترنت: `node tools/build.mjs && node tools/render.mjs` (Playwright + ffmpeg). `tools/remotion-shim.tsx` يحاكي جزء Remotion المستعمل فقط؛ `src/` لا يستورد أي شيء من `tools/`.
+
+## إعلان البائعين — `MedkSellersAd` · 30 ث
+
+| المشهد | الإطارات | الفكرة |
+|---|---|---|
+| Hook | 0–360 | رسائل الزبائن تتراكم (+99) — «مازال تبيع في الميساجات؟» |
+| Pivot | 360–600 | «خلاص!» ثم الشعار — «ولّي بائع في MED-K» |
+| Products | 600–960 | لوحة المنتجات الحقيقية للبائع: باكاجات أو بالكمية |
+| Payments | 960–1320 | «الدراهم يدخلو ليك نيشان»: بريدي موب · CCP · RedotPay |
+| Notify | 1320–1560 | إشعار «طلب جديد» + محادثة مع الزبون |
+| Lockup | 1560–1800 | MED-K × appnova · «للبائعين الموثوقين فقط — بدعوة من الإدارة» · «راسلنا وولّي بائع» |
+
+الصوت: Fish Audio «DZ» (`public/audio/svo1..6.wav`، النص في `tools/vo-lines-sellers.tsv`)، بدون موسيقى.
+التصيير: `node tools/build.mjs && node tools/render.mjs --comp sellers` — أو `npx remotion render src/index.ts MedkSellersAd`.

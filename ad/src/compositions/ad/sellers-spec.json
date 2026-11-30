@@ -1,0 +1,12 @@
+{
+  "width": 1080, "height": 1920, "fps": 60, "durationInFrames": 1800,
+  "bpm": 120, "framesPerBeat": 30, "framesPerBar": 120,
+  "scenes": {
+    "hook":     [0, 360],
+    "pivot":    [360, 600],
+    "products": [600, 960],
+    "payments": [960, 1320],
+    "notify":   [1320, 1560],
+    "lockup":   [1560, 1800]
+  }
+}
