@@ -37,6 +37,8 @@ object Routes {
     const val ADMIN_MORE = "admin/more"
     const val ADMIN_CUSTOMERS = "admin/customers"
     const val WALLET = "wallet"
+    const val SELLER_STORE = "store/{id}"
+    fun sellerStore(id: String) = "store/$id"
     const val ADMIN_PAYMENTS = "admin/payments"
     const val CUSTOMER_DETAIL = "admin/customer/{id}"
     fun customerDetail(id: String) = "admin/customer/$id"

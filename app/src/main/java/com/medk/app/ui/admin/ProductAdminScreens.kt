@@ -79,7 +79,9 @@ import com.medk.app.ui.theme.MedkColors
 import kotlinx.coroutines.launch
 import com.medk.app.ui.theme.MedkShapes
 
-data class ProductAdminData(val products: List<Product>, val categories: List<Category>, val sections: List<Section>, val allowed: Set<String>?)
+data class ProductAdminData(val products: List<Product>, val categories: List<Category>, val sections: List<Section>, val allowed: Set<String>?,
+                            /** owner only: sellers to assign products to (id → name) */
+                            val sellers: Map<String, String> = emptyMap())
 
 private suspend fun loadAdminCatalog(): ProductAdminData {
     val c = MedkApp.container
@@ -87,8 +89,12 @@ private suspend fun loadAdminCatalog(): ProductAdminData {
     val allowed = c.admin.mySectionIds(me)
     val cats = c.catalog.categories(force = true)
     val sections = c.catalog.allSections(force = true)
-    val products = c.catalog.allProducts().filter { allowed == null || (it.sectionId != null && it.sectionId in allowed) }
-    return ProductAdminData(products, cats, sections, allowed)
+    val owner = me.roleEnum == com.medk.app.data.Role.OWNER
+    // owner: every product; seller: ONLY his own store (enforced by the security rules too)
+    val products = if (owner) c.catalog.allProducts() else c.catalog.myProducts()
+    val sellers = if (owner) runCatching { c.admin.staff().filter { it.roleEnum == com.medk.app.data.Role.STAFF }.associate { it.id to it.displayName } }
+        .getOrDefault(emptyMap()) else emptyMap()
+    return ProductAdminData(products, cats, sections, allowed, sellers)
 }
 
 @Composable
@@ -158,8 +164,9 @@ fun AdminProductsScreen(nav: NavHostController, asTab: Boolean = false) {
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(p.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Text(p.sectionId?.let { sectionNames[it] } ?: "بدون قسم فرعي", style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text((p.sectionId?.let { sectionNames[it] } ?: "بدون قسم فرعي") +
+                                        (if (d.allowed == null) " • " + (p.sellerId?.let { d.sellers[it] ?: "بائع" } ?: "المتجر الرئيسي") else ""),
+                                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         PriceBlock(p.priceUsd, p.priceDzd, Modifier.weight(1f))
                                         Pill(if (p.inStock) (p.stock?.let { "المخزون $it" } ?: "متوفر") else "غير متوفر",
@@ -209,6 +216,7 @@ fun ProductEditScreen(id: String?, nav: NavHostController) {
             var priceDzd by rememberSaveable { mutableStateOf(existing?.priceDzd?.plain() ?: "") }
             var stock by rememberSaveable { mutableStateOf(existing?.stock?.toString() ?: "") }
             var available by rememberSaveable { mutableStateOf(existing?.isAvailable ?: true) }
+            var sellerId by rememberSaveable { mutableStateOf(existing?.sellerId) }
             var pricing by rememberSaveable { mutableStateOf(existing?.pricing ?: com.medk.app.data.Product.PRICING_FIXED) }
             var unit by rememberSaveable { mutableStateOf(existing?.unit ?: "") }
             var inputLabel by rememberSaveable { mutableStateOf(existing?.inputLabel ?: "") }
@@ -258,6 +266,8 @@ fun ProductEditScreen(id: String?, nav: NavHostController) {
                 DropdownField(if (sectionRequired) "القسم الفرعي (مطلوب)" else "القسم الفرعي / اللعبة",
                     (if (sectionRequired) emptyList() else listOf<Pair<String?, String>>(null to "بدون")) + sectionsForCat.map { it.id as String? to it.name },
                     sectionId, { sectionId = it })
+                if (d.allowed == null) DropdownField("البائع (صاحب المتجر)",
+                    listOf<Pair<String?, String>>(null to "المتجر الرئيسي (أنت)") + d.sellers.map { (k, v) -> k as String? to v }, sellerId, { sellerId = it })
                 MedkTextField(name, { name = it }, "اسم المنتج")
                 MedkTextField(desc, { desc = it }, "الوصف", singleLine = false, minLines = 3)
                 Text("طريقة التسعير", style = MaterialTheme.typography.titleMedium)
@@ -314,7 +324,8 @@ fun ProductEditScreen(id: String?, nav: NavHostController) {
                             priceDzd = if (isPkg) parsedPkgs.minOf { it.priceDzd } else priceDzd.toPriceOrNull()!!, stock = stock.toIntOrNull(),
                             isAvailable = available, images = images.toList(), pricing = pricing, unit = unit.trim().ifBlank { null },
                             packages = if (isPkg) parsedPkgs else emptyList(), unitBase = if (isUnit) base!! else 1,
-                            minAmount = mn.takeIf { isUnit }, maxAmount = mx.takeIf { isUnit }, inputLabel = inputLabel.trim().ifBlank { null }))
+                            minAmount = mn.takeIf { isUnit }, maxAmount = mx.takeIf { isUnit }, inputLabel = inputLabel.trim().ifBlank { null },
+                            sellerId = sellerId))
                     }
                 }, enabled = valid, loading = busy)
             }

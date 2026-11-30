@@ -184,7 +184,7 @@ service cloud.firestore {
     function validProduct(x) {
       return x.keys().hasOnly(['categoryId', 'sectionId', 'name', 'description', 'priceUsd', 'priceDzd', 'stock',
                                'available', 'images', 'createdAt', 'updatedAt', 'lastOrderId',
-                               'pricing', 'unit', 'packages', 'unitBase', 'minAmount', 'maxAmount', 'inputLabel'])
+                               'pricing', 'unit', 'packages', 'unitBase', 'minAmount', 'maxAmount', 'inputLabel', 'sellerId'])
         && validPricing(x)
         && str(x.categoryId, 40) && exists(/databases/$(database)/documents/categories/$(x.categoryId))
         && (x.get('sectionId', null) == null || exists(/databases/$(database)/documents/sections/$(x.sectionId)))
@@ -194,18 +194,29 @@ service cloud.firestore {
         && x.available is bool && x.images is list && x.images.size() <= 8
         && now(x.updatedAt);
     }
+    // Every product belongs to one seller (sellerId) = his own store. A seller can only create, edit or delete
+    // HIS products, inside the sections he is allowed to sell in. The owner manages every product and can
+    // assign it to any seller (or keep it in the store: sellerId null). Orders and chats go to the sellerId.
+    function validSeller(x) {
+      return x.get('sellerId', null) == null || (x.sellerId is string && get(userPath(x.sellerId)).data.role in ['staff', 'owner']);
+    }
+    function ownsProduct() { return isStaff() && resource.data.get('sellerId', null) == uid(); }
     match /products/{id} {
-      allow get, list: if resource.data.available == true || isTeam();
-      allow create: if perm('manageProducts') && hasSection(d().get('sectionId', null))
-        && validProduct(d()) && now(d().createdAt);
-      allow update: if (perm('manageProducts') && hasSection(resource.data.get('sectionId', null))
+      allow get, list: if resource.data.available == true || isOwner() || ownsProduct();
+      allow create: if validProduct(d()) && now(d().createdAt) && (
+          (isOwner() && validSeller(d()))
+          || (perm('manageProducts') && hasSection(d().get('sectionId', null)) && d().get('sellerId', null) == uid()));
+      allow update: if (isOwner() && validProduct(d()) && validSeller(d()) && d().createdAt == resource.data.createdAt)
+        || (perm('manageProducts') && ownsProduct() && d().sellerId == uid()
           && hasSection(d().get('sectionId', null)) && validProduct(d()) && d().createdAt == resource.data.createdAt)
         // checkout: a customer decrements stock by exactly the quantity of the order created in the same batch
         || (active() && changed().hasOnly(['stock', 'lastOrderId']) && resource.data.get('stock', null) is int
           && orderPlacedNow(d().lastOrderId, id)
           && d().stock == resource.data.stock - getAfter(/databases/$(database)/documents/orders/$(d().lastOrderId)).data.items[0].quantity);
-      allow delete: if perm('manageProducts') && hasSection(resource.data.get('sectionId', null));
+      allow delete: if isOwner() || (perm('manageProducts') && ownsProduct());
     }
+    // who receives orders / chats for a product: its seller, else (older products) the section's seller
+    function productSeller(p) { return p.get('sellerId', null) != null ? p.sellerId : sectionStaff(p.get('sectionId', null)); }
     function orderPlacedNow(oid, pid) {
       return oid is string && !exists(/databases/$(database)/documents/orders/$(oid))
         && existsAfter(/databases/$(database)/documents/orders/$(oid))
@@ -285,7 +296,7 @@ service cloud.firestore {
         && (p.get('inputLabel', null) == null ? it.get('input', null) == null : str(it.get('input', null), 100))
         && d().totalUsd == it.unitPriceUsd * it.quantity && d().totalDzd == it.unitPriceDzd * it.quantity
         && d().sectionId == p.get('sectionId', null)
-        && d().staffId == sectionStaff(p.get('sectionId', null))
+        && d().staffId == productSeller(p)
         && (p.get('stock', null) == null
             || (p.stock >= it.quantity
                 && getAfter(/databases/$(database)/documents/products/$(it.productId)).data.stock == p.stock - it.quantity))
@@ -339,7 +350,7 @@ service cloud.firestore {
             : (d().get('productId', null) == null
                 ? d().staffId == sectionStaff(d().get('sectionId', null))
                 : (d().sectionId == get(/databases/$(database)/documents/products/$(d().productId)).data.get('sectionId', null)
-                   && d().staffId == sectionStaff(d().sectionId))));
+                   && d().staffId == productSeller(get(/databases/$(database)/documents/products/$(d().productId)).data))));
       allow update: if canAccess(resource.data) && (
           (changed().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId'])
             && optStr(d().lastMessage, 200) && now(d().lastMessageAt) && d().lastSenderId == uid())

@@ -171,6 +171,8 @@ open class AdminRepository(private val c: AppContainer) {
             "minAmount" to input.minAmount.takeIf { input.pricing == Product.PRICING_PER_UNIT },
             "maxAmount" to input.maxAmount.takeIf { input.pricing == Product.PRICING_PER_UNIT },
             "inputLabel" to input.inputLabel?.trim()?.ifBlank { null }?.take(40),
+            // a seller always saves in his own name; only the owner may choose (or keep the main store: null)
+            "sellerId" to if (c.auth.profile?.roleEnum == Role.OWNER) input.sellerId else c.auth.currentUid,
         )
         if (id == null) db.collection("products").add(data + ("createdAt" to FieldValue.serverTimestamp())).await()
         else db.collection("products").document(id).update(data).await()

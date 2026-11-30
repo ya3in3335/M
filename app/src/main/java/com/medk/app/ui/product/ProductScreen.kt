@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddShoppingCart
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Cancel
@@ -129,6 +130,21 @@ fun ProductScreen(id: String, nav: NavHostController) {
                         if (section != null) Pill(section.name, MedkColors.Violet)
                     }
                     Text(product.name, style = MaterialTheme.typography.titleLarge)
+                    // the seller's own store
+                    product.sellerId?.let { sid ->
+                        val seller by androidx.compose.runtime.produceState<String?>(null, sid) {
+                            value = runCatching { c.chat.profiles(listOf(sid))[sid]?.displayName }.getOrNull()
+                        }
+                        androidx.compose.material3.Surface(onClick = { nav.navigate(Routes.sellerStore(sid)) }, shape = MedkShapes.ChamferSm,
+                            color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.Storefront, null, tint = MedkColors.Violet, modifier = Modifier.size(20.dp))
+                                Text("  البائع: ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(seller ?: "…", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                Text("زيارة المتجر", style = MaterialTheme.typography.labelLarge, color = MedkColors.Violet)
+                            }
+                        }
+                    }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             if (product.isPackages) Text("ابتداءً من", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

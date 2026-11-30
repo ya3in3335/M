@@ -11,13 +11,14 @@ const users = {
   cust2: { role: "customer", perms: P, sections: [] },
   banned: { role: "customer", perms: P, sections: [], active: false },
   st1: { role: "staff", perms: { ...P, manageProducts: true }, sections: ["s_ff"] },
+  st3: { role: "staff", perms: { ...P, manageProducts: true }, sections: ["s_ff"] },
   st2: { role: "staff", perms: { ...P, updateOrders: false }, sections: [] },
   stp2p: { role: "staff", perms: { ...P, manageP2p: true }, sections: [] },
 };
 const ctx = (id, extra = {}) => env.authenticatedContext(id, { email: `${id}@t.dev`, email_verified: true, ...extra });
 const as = (id, extra) => ctx(id, extra).firestore();
 const product = (o = {}) => ({ categoryId: "gaming", sectionId: "s_ff", name: "100 Diamonds", description: null, priceUsd: 1.5, priceDzd: 270,
-  stock: null, available: true, images: [], createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
+  stock: null, available: true, images: [], sellerId: "st1", createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...o });
 const order = (o = {}, item = {}) => ({ reference: "MK-ABCD1234", customerId: "cust", staffId: "st1", sectionId: "s_ff", status: "open",
   totalUsd: 3, totalDzd: 540, note: null,
   items: [{ productId: "visible", productName: "100 Diamonds", imageUrl: null, quantity: 2, unitPriceUsd: 1.5, unitPriceDzd: 270, ...item }],
@@ -431,6 +432,37 @@ describe("security rules (free plan)", () => {
       await assertSucceeds(getDocs(query(collection(as("st1"), "settlements"), where("sellerId", "==", "st1"))));
       await assertFails(getDocs(query(collection(as("st2"), "settlements"), where("sellerId", "==", "st1"))));
       await assertFails(updateDoc(doc(as("owner"), "settlements/a"), { amountDzd: 1 }));
+    });
+  });
+
+  describe("each seller has his own store", () => {
+    it("a seller creates products only in his own name", async () => {
+      await assertSucceeds(addDoc(collection(as("st3"), "products"), product({ sellerId: "st3" })));
+      await assertFails(addDoc(collection(as("st3"), "products"), product({ sellerId: "st1" })));   // in someone else's name
+      await assertFails(addDoc(collection(as("st3"), "products"), product({ sellerId: null })));
+    });
+    it("a seller cannot edit, steal or delete another seller's product (same section)", async () => {
+      await assertFails(updateDoc(doc(as("st3"), "products/visible"), { priceUsd: 0.1, updatedAt: serverTimestamp() }));
+      await assertFails(updateDoc(doc(as("st3"), "products/visible"), { sellerId: "st3", updatedAt: serverTimestamp() }));
+      await assertFails(deleteDoc(doc(as("st3"), "products/visible")));
+      await assertSucceeds(updateDoc(doc(as("st1"), "products/visible"), { priceUsd: 2, updatedAt: serverTimestamp() }));
+      await assertFails(updateDoc(doc(as("st1"), "products/visible"), { sellerId: "st3", updatedAt: serverTimestamp() }));  // cannot give it away either
+      await assertSucceeds(deleteDoc(doc(as("st1"), "products/stocked")));
+    });
+    it("a seller does not see other sellers' hidden products; the owner sees and manages all", async () => {
+      await assertFails(getDoc(doc(as("st3"), "products/hidden")));
+      await assertSucceeds(getDoc(doc(as("st1"), "products/hidden")));
+      await assertSucceeds(getDoc(doc(as("owner"), "products/hidden")));
+      await assertSucceeds(updateDoc(doc(as("owner"), "products/visible"), { sellerId: "st3", updatedAt: serverTimestamp() }));
+      await assertFails(updateDoc(doc(as("owner"), "products/visible"), { sellerId: "cust", updatedAt: serverTimestamp() }));  // only staff/owner
+      await assertSucceeds(addDoc(collection(as("owner"), "products"), product({ sellerId: null })));   // store product
+    });
+    it("orders go to the product's seller, not someone else", async () => {
+      await env.withSecurityRulesDisabled(async (c) => {
+        await setDoc(doc(c.firestore(), "products/p3"), { ...product({ sellerId: "st3" }), createdAt: new Date(), updatedAt: new Date() });
+      });
+      await assertSucceeds(setDoc(doc(as("cust"), "orders/x3"), order({ staffId: "st3" }, { productId: "p3" })));
+      await assertFails(setDoc(doc(as("cust"), "orders/x4"), order({ staffId: "st1" }, { productId: "p3" })));
     });
   });
 

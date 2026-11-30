@@ -98,6 +98,9 @@ object DemoStore {
         p("p20", "c_other", "s_gift", "بطاقة PlayStation — 20$", "PSN US رقمية.", 21.0, 5700.0),
     )
 
+    // each demo product belongs to the seller of its section (his own store)
+    init { val bySection = sections.associate { it.id to it.assignedStaffId }; products.replaceAll { it.copy(sellerId = it.sectionId?.let(bySection::get)) } }
+
     val p2p = mutableListOf(
         P2pAsset("a1", "USDT", "Tether", "TRC20", 255.0, 245.0, 10.0, 5000.0, updatedAt = now(30)),
         P2pAsset("a2", "BTC", "Bitcoin", "BTC", 16_500_000.0, 16_100_000.0, 0.0005, 0.5, sortOrder = 1, updatedAt = now(30)),

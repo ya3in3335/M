@@ -86,8 +86,9 @@ open class ChatRepository(private val c: AppContainer) {
     /** Opens/reuses a conversation with the seller of a product/section (or support when both null). */
     open suspend fun start(productId: String?, sectionId: String?, subject: String?): String {
         val uid = c.auth.currentUid ?: error("not signed in")
-        val sec = productId?.let { db.collection("products").document(it).get().await().getString("sectionId") } ?: sectionId
-        val staffId = sec?.let { db.collection("sections").document(it).get().await().getString("assignedStaffId") }
+        val prod = productId?.let { db.collection("products").document(it).get().await() }
+        val sec = prod?.getString("sectionId") ?: sectionId
+        val staffId = prod?.getString("sellerId") ?: sec?.let { db.collection("sections").document(it).get().await().getString("assignedStaffId") }
         convs().whereEqualTo("customerId", uid).whereEqualTo("orderId", null)
             .whereEqualTo("productId", productId).whereEqualTo("sectionId", sec).limit(1).get().await()
             .documents.firstOrNull()?.let { return it.id }

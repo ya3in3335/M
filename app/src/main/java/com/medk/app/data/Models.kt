@@ -74,6 +74,8 @@ data class Product(
     val maxAmount: Int? = null,
     /** Information the customer must type when ordering, e.g. "ID اللاعب". */
     val inputLabel: String? = null,
+    /** The seller who owns this product (his own store). null = the main store (owner). */
+    val sellerId: String? = null,
 ) {
     val inStock get() = isAvailable && (stock == null || stock > 0)
     val cover get() = images.firstOrNull()
@@ -120,6 +122,7 @@ data class ProductInput(
     val minAmount: Int? = null,
     val maxAmount: Int? = null,
     val inputLabel: String? = null,
+    val sellerId: String? = null,
 )
 
 @Serializable

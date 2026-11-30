@@ -81,7 +81,8 @@ open class OrderRepository(private val c: AppContainer) {
                 val units = when { p.isPackages -> p.packages[line.packageIndex!!].amount; p.isPerUnit -> line.amount; else -> null }
                 if (!p.inputLabel.isNullOrBlank() && line.input.isNullOrBlank()) error("input_required")
                 if (p.stock != null && p.stock < qty) error("insufficient stock")
-                val staffId = p.sectionId?.let { sid -> db.collection("sections").document(sid).get().await().getString("assignedStaffId") }
+                // orders go to the product's own seller (older products without one: the section's seller)
+                val staffId = p.sellerId ?: p.sectionId?.let { sid -> db.collection("sections").document(sid).get().await().getString("assignedStaffId") }
                 val sectionName = p.sectionId?.let { c.catalog.section(it)?.name }
                 val ref = reference()
                 val usd = unitUsd * qty

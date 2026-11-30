@@ -16,10 +16,21 @@ open class CatalogRepository(private val c: AppContainer) {
     private var categoriesCache: List<Category>? = null
     private var sectionsCache: List<Section>? = null
 
-    /** Staff/owner can see hidden products; customers must filter on `available == true`. */
-    private val isTeam get() = c.auth.profile?.roleEnum?.let { it != Role.CUSTOMER } == true
+    /** Only the owner lists every product; everyone else browses available ones (sellers see their own via [myProducts]). */
+    private val isOwner get() = c.auth.profile?.roleEnum == Role.OWNER
     private fun products(): Query =
-        if (isTeam) db.collection("products") else db.collection("products").whereEqualTo("available", true)
+        if (isOwner) db.collection("products") else db.collection("products").whereEqualTo("available", true)
+
+    /** A seller's own store, hidden products included (allowed by the rules only for that seller). */
+    open suspend fun myProducts(): List<Product> {
+        val uid = c.auth.currentUid ?: return emptyList()
+        return db.collection("products").whereEqualTo("sellerId", uid).get().await().documents.map { it.toProduct() }.newest()
+    }
+
+    /** Public store page of a seller: his available products. */
+    open suspend fun sellerProducts(sellerId: String): List<Product> =
+        db.collection("products").whereEqualTo("available", true).whereEqualTo("sellerId", sellerId).get().await()
+            .documents.map { it.toProduct() }.newest()
 
     open suspend fun categories(force: Boolean = false): List<Category> {
         if (!force) categoriesCache?.let { return it }

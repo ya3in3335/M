@@ -95,6 +95,8 @@ class DemoCatalogRepository(c: AppContainer) : CatalogRepository(c) {
     private fun visible(p: Product) = p.isAvailable || (S.currentUid?.let { S.profiles[it]?.roleEnum } ?: Role.CUSTOMER) != Role.CUSTOMER
     override suspend fun categories(force: Boolean): List<Category> { net(); return S.categories.sortedBy { it.sortOrder } }
     override suspend fun allSections(force: Boolean): List<Section> = S.sections.sortedBy { it.sortOrder }
+    override suspend fun myProducts(): List<Product> = S.products.filter { it.sellerId != null && it.sellerId == S.currentUid }.sortedByDescending { it.createdAt }
+    override suspend fun sellerProducts(sellerId: String): List<Product> = S.products.filter { it.sellerId == sellerId && it.isAvailable }.sortedByDescending { it.createdAt }
     override fun invalidate() {}
     override suspend fun productsBySection(sectionId: String) = run { net(); S.products.filter { it.sectionId == sectionId && visible(it) } }
     override suspend fun productsByCategory(categoryId: String) = run { net(); S.products.filter { it.categoryId == categoryId && visible(it) } }
@@ -290,8 +292,11 @@ class DemoAdminRepository(private val c: AppContainer) : AdminRepository(c) {
     override suspend fun deleteSection(id: String) { S.sections.removeAll { it.id == id }; S.products.replaceAll { if (it.sectionId == id) it.copy(sectionId = null) else it } }
     override suspend fun saveProduct(id: String?, input: ProductInput) {
         net(); val old = id?.let { i -> S.products.firstOrNull { it.id == i } }
+        val me = S.currentUid?.let { S.profiles[it] }
         val p = Product(id ?: S.id(), input.categoryId, input.sectionId, input.name, input.description, input.priceUsd, input.priceDzd,
-            input.stock, input.isAvailable, input.images, old?.createdAt ?: S.now())
+            input.stock, input.isAvailable, input.images, old?.createdAt ?: S.now(), input.pricing, input.unit, input.packages, input.unitBase,
+            input.minAmount, input.maxAmount, input.inputLabel,
+            sellerId = if (me?.roleEnum == Role.OWNER) input.sellerId else me?.id)
         if (old == null) S.products += p else S.products.replaceAll { if (it.id == id) p else it }
     }
     override suspend fun deleteProduct(id: String) { S.products.removeAll { it.id == id } }

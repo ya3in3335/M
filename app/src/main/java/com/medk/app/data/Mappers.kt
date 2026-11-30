@@ -66,6 +66,7 @@ fun DocumentSnapshot.toProduct() = Product(
     },
     unitBase = (get("unitBase") as? Number)?.toInt() ?: 1, minAmount = (get("minAmount") as? Number)?.toInt(),
     maxAmount = (get("maxAmount") as? Number)?.toInt(), inputLabel = getString("inputLabel"),
+    sellerId = getString("sellerId"),
 )
 
 fun DocumentSnapshot.toBanner() = Banner(

@@ -348,6 +348,7 @@ fun androidx.navigation.NavGraphBuilder.detailRoutes(nav: NavHostController) {
     composable(com.medk.app.ui.admin.Db.DOC, arguments = listOf(androidx.navigation.navArgument("path") { defaultValue = "" })) {
         com.medk.app.ui.admin.DatabaseDocScreen(it.arguments?.getString("path") ?: "", nav)
     }
+    composable(Routes.SELLER_STORE) { com.medk.app.ui.catalog.SellerStoreScreen(it.arguments?.getString("id") ?: "", nav) }
     composable(Routes.WALLET) { com.medk.app.ui.payments.WalletScreen(nav) }
     composable(Routes.ADMIN_PAYMENTS) { com.medk.app.ui.payments.AdminPaymentsScreen(nav) }
     composable(Routes.ADMIN_CUSTOMERS) { com.medk.app.ui.admin.AdminCustomersScreen(nav) }

@@ -334,3 +334,37 @@ fun SearchScreen(nav: NavHostController) {
 }
 
 @Suppress("unused") private val keep = CircleShape
+
+// ============================================================ seller store (each seller's own shop)
+@Composable
+fun SellerStoreScreen(sellerId: String, nav: NavHostController) {
+    val c = MedkApp.container
+    val vm = com.medk.app.ui.components.loadVm("store-$sellerId") {
+        val profile = runCatching { c.chat.profiles(listOf(sellerId))[sellerId] }.getOrNull()
+        val products = if (sellerId == c.auth.currentUid) c.catalog.myProducts() else c.catalog.sellerProducts(sellerId)
+        profile to products
+    }
+    val state by vm.state.collectAsStateWithLifecycle()
+    val mine = sellerId == c.auth.currentUid
+    androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().statusBarsPadding()) {
+        com.medk.app.ui.components.MedkTopBar(if (mine) "متجري" else "متجر البائع", onBack = { nav.popBackStack() })
+        com.medk.app.ui.components.StateView(state, { vm.load() }) { (p, products) ->
+            ProductGrid(products, nav, header = {
+                item(span = { GridItemSpan(maxLineSpan) }) {
+                    com.medk.app.ui.components.MedkCard {
+                        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+                            com.medk.app.ui.components.Avatar(p?.displayName, p?.avatarUrl, 56.dp)
+                            androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
+                            androidx.compose.foundation.layout.Column(Modifier.weight(1f)) {
+                                Text(p?.displayName ?: "بائع", style = MaterialTheme.typography.titleMedium)
+                                Text("${products.size} منتج" + if (mine) " (المخفية تظهر لك فقط)" else "",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            com.medk.app.ui.components.Pill("بائع معتمد", com.medk.app.ui.theme.MedkColors.Success)
+                        }
+                    }
+                }
+            }, emptyText = if (mine) "متجرك فارغ — أضف منتجك الأول من «المنتجات»" else "لا توجد منتجات في هذا المتجر حالياً")
+        }
+    }
+}
