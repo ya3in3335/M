@@ -14,13 +14,17 @@ const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken
 const FRESH_MS = 5 * 60 * 1000; // an event can only be announced within 5 minutes of happening
 const STATUS_LABEL = { open: "مفتوح", paid: "تم الدفع", delivered: "تم التسليم", closed: "مغلق" };
 
-const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json" } });
+// CORS: the MED-K website calls /notify from the browser. Auth is the Firebase ID token (no cookies), so any origin is safe.
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "POST, OPTIONS",
+  "access-control-allow-headers": "authorization, content-type", "access-control-max-age": "86400" };
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json", ...CORS } });
 class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === "GET" && url.pathname === "/") return json({ ok: true, service: "medk-push" });
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (req.method !== "POST" || url.pathname !== "/notify") return json({ error: "not_found" }, 404);
     try {
       if (!env.SA_KEY || !env.PROJECT_ID) throw new HttpError(500, "server_not_configured");
