@@ -31,3 +31,17 @@
 
 الصوت: Fish Audio «DZ» (`public/audio/svo1..6.wav`، النص في `tools/vo-lines-sellers.tsv`)، بدون موسيقى.
 التصيير: `node tools/build.mjs && node tools/render.mjs --comp sellers` — أو `npx remotion render src/index.ts MedkSellersAd`.
+
+## خمس فيديوهات قصيرة — `MedkPromo1..5` (13–16 ث)
+
+محرّك واحد (`Promo.tsx`) يقرأ `promos.json`: كل «مشهد» (كلمات، شعار، هاتف، بطاقات، قائمة، محادثة، مراحل، إشعار، خاتمة) يبدأ على كلمة من التعليق الصوتي (توقيتات الكلمات من ElevenLabs). المؤثرات الصوتية تُستنتج تلقائياً من المشاهد.
+
+| # | الموضوع | الصوت |
+|---|---|---|
+| 1 | شحن الألعاب (فري فاير، ببجي، الباكاجات، ID اللاعب) | ElevenLabs «Tariq» — `public/audio/promo/vo1.wav` |
+| 2 | الاشتراكات (Netflix، YouTube، Spotify) | vo2 |
+| 3 | الأمان (بائعين معتمدين، الوصل، تتبّع الطلب) | vo3 |
+| 4 | للبائعين (متجرك الخاص، الدفع المباشر، الإشعارات) | vo4 |
+| 5 | العلامة (كل الخدمات + appnova) | vo5 |
+
+التصيير: `node tools/build.mjs && node tools/render.mjs --comp promo --i 0` (0..4) — أو `npx remotion render src/index.ts MedkPromo1`.

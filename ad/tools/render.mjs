@@ -6,16 +6,24 @@ import path from "path";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
-const comp = arg("--comp") || "main";                       // main | sellers
+const comp = arg("--comp") || "main";                       // main | sellers | promo (with --i N)
+const promoI = comp === "promo" ? Number(arg("--i") || 0) : -1;
 const pre = comp === "sellers" ? "sellers-" : "";
-const spec = JSON.parse(readFileSync(`src/compositions/ad/${pre}spec.json`, "utf8"));
-const cues = JSON.parse(readFileSync(`src/compositions/ad/${pre}audio-cues.json`, "utf8"));
+let spec = JSON.parse(readFileSync(`src/compositions/ad/${pre}spec.json`, "utf8"));
+let cues = promoI >= 0 ? [] : JSON.parse(readFileSync(`src/compositions/ad/${pre}audio-cues.json`, "utf8"));
 const stills = arg("--stills")?.split(",").map(Number);
 const workers = Number(arg("--workers") || 4);
-const url = "file://" + path.resolve("build/index.html") + (comp === "sellers" ? "?comp=sellers" : "");
-const outDir = (stills ? "out/stills" : "out/frames") + (comp === "sellers" ? "-sellers" : ""); mkdirSync(outDir, { recursive: true });
-const frames = stills ?? Array.from({ length: spec.durationInFrames }, (_, i) => i);
+const url = "file://" + path.resolve("build/index.html") + (comp === "sellers" ? "?comp=sellers" : promoI >= 0 ? `?comp=promo&i=${promoI}` : "");
+const tag = comp === "sellers" ? "-sellers" : promoI >= 0 ? `-promo${promoI + 1}` : "";
+const outDir = (stills ? "out/stills" : "out/frames") + tag; mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch();
+let promoId = "";
+if (promoI >= 0) {   // duration + cues come from the page (derived from promos.json beats)
+  const pg = await browser.newPage(); await pg.goto(url);
+  const meta = await pg.evaluate(() => window.__meta); await pg.close();
+  spec = { ...spec, durationInFrames: meta.durationInFrames }; cues = meta.cues; promoId = meta.id;
+}
+const frames = stills ?? Array.from({ length: spec.durationInFrames }, (_, i) => i);
 const chunks = Array.from({ length: workers }, (_, w) => frames.filter((_, i) => i % workers === w));
 let done = 0;
 await Promise.all(chunks.map(async (list) => {
@@ -50,5 +58,6 @@ if (vo.length && bed.length) {
 const mix = `${filters.join(";")};${mixIn.join("")}amix=inputs=${mixIn.length}:normalize=0,loudnorm=I=-14:TP=-1.2:LRA=11,atrim=0:${spec.durationInFrames / spec.fps}[aout]`;
 execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...inputs, "-filter_complex", mix, "-map", "0:v", "-map", "[aout]",
   "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
-  comp === "sellers" ? "out/sellers_advertisement.mp4" : "out/final_advertisement.mp4"], { stdio: "inherit" });
-console.log("encoded", comp === "sellers" ? "out/sellers_advertisement.mp4" : "out/final_advertisement.mp4");
+  outFile()], { stdio: "inherit" });
+console.log("encoded", outFile());
+function outFile() { return comp === "sellers" ? "out/sellers_advertisement.mp4" : promoI >= 0 ? `out/promo${promoI + 1}_${promoId}.mp4` : "out/final_advertisement.mp4"; }

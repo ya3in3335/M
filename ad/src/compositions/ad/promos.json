@@ -1,0 +1,82 @@
+{
+  "_doc": "Five short promos. Times are seconds in the voice-over (ElevenLabs word timestamps). voStart = when the voice starts in the video.",
+  "voStart": 0.4,
+  "tail": 2.4,
+  "promos": [
+    {
+      "id": "gamers", "title": "شحن الألعاب", "vo": "audio/promo/vo1.wav", "voDur": 10.48,
+      "beats": [
+        { "type": "words", "at": 0.08, "text": "جواهر فري فاير؟", "color": "gaming" },
+        { "type": "words", "at": 1.36, "text": "شدات ببجي؟", "color": "gaming" },
+        { "type": "logo", "at": 2.76 },
+        { "type": "phone", "at": 3.28, "img": "img/packages.png", "title": "اختار الباكاج",
+          "tags": [ { "at": 3.68, "text": "باقات 100 · 310 · 520", "color": "violet" },
+                    { "at": 4.72, "text": "اكتب ID اللاعب", "color": "p2p" },
+                    { "at": 6.16, "text": "البائع يشارجيلك ديراكت", "color": "gaming" } ] },
+        { "type": "lockup", "at": 7.8, "line": "شحن الألعاب بلا تعب", "lineAt": 8.64, "cta": "حمّل التطبيق", "ctaAt": 9.6 }
+      ]
+    },
+    {
+      "id": "subscriptions", "title": "الاشتراكات", "vo": "audio/promo/vo2.wav", "voDur": 12.32,
+      "beats": [
+        { "type": "words", "at": 0.08, "text": "Netflix", "color": "netflix", "latin": true },
+        { "type": "words", "at": 1.04, "text": "YouTube Premium", "color": "youtube", "latin": true },
+        { "type": "words", "at": 2.08, "text": "Spotify", "color": "spotify", "latin": true },
+        { "type": "phone", "at": 3.28, "img": "img/home.png", "title": "كل الاشتراكات",
+          "tags": [ { "at": 3.52, "text": "اشتراكات التطبيقات", "color": "subs" },
+                    { "at": 5.52, "text": "في تطبيق واحد", "color": "violet" } ] },
+        { "type": "cards", "at": 6.8, "title": "بسهولة",
+          "items": [ { "at": 6.8, "text": "اختار", "sub": "الاشتراك والمدة", "icon": "👆", "color": "subs" },
+                     { "at": 7.52, "text": "خلّص بطريقتك", "sub": "بريدي موب · CCP · RedotPay", "icon": "💳", "color": "gaming" },
+                     { "at": 9.4, "text": "تواصل مع البائع", "sub": "محادثة مباشرة", "icon": "💬", "color": "accounts" } ] },
+        { "type": "lockup", "at": 11.6, "cta": "حمّل التطبيق", "ctaAt": 12.4 }
+      ]
+    },
+    {
+      "id": "trust", "title": "أمان", "vo": "audio/promo/vo3.wav", "voDur": 13.12,
+      "beats": [
+        { "type": "words", "at": 0.2, "text": "تخاف تتغش؟", "color": "danger" },
+        { "type": "logo", "at": 1.56 },
+        { "type": "cards", "at": 2.24, "title": "بائعين موثوقين",
+          "items": [ { "at": 2.24, "text": "بائعين معتمدين", "sub": "كل بائع مؤكَّد", "icon": "✔", "color": "p2p" },
+                     { "at": 3.76, "text": "بدعوة من الإدارة", "sub": "لا يسجّل أي أحد كبائع", "icon": "🛡", "color": "accounts" } ] },
+        { "type": "chat", "at": 5.56, "title": "تخلّص للبائع",
+          "bubbles": [ { "at": 6.8, "text": "💵 وصل الدفع للطلب", "me": false },
+                       { "at": 7.56, "text": "وصلني ✅ راني نشارجيلك", "me": true } ] },
+        { "type": "steps", "at": 8.52, "title": "تتبّع طلبك",
+          "items": [ { "at": 8.9, "text": "مفتوح" }, { "at": 9.64, "text": "تم الدفع" }, { "at": 9.92, "text": "تم التسليم" } ] },
+        { "type": "words", "at": 10.96, "text": "أمان… وسرعة", "color": "p2p" },
+        { "type": "lockup", "at": 12.52, "cta": "حمّل التطبيق", "ctaAt": 13.2 }
+      ]
+    },
+    {
+      "id": "sellers", "title": "للبائعين", "vo": "audio/promo/vo4.wav", "voDur": 11.76,
+      "beats": [
+        { "type": "words", "at": 0.08, "text": "عندك تجارة رقمية؟", "color": "gaming" },
+        { "type": "logo", "at": 1.6, "caption": "افتح متجرك الخاص" },
+        { "type": "phone", "at": 3.88, "img": "img/admin-products.png", "title": "زيد منتجاتك",
+          "tags": [ { "at": 4.64, "text": "بالباكاجات", "color": "violet" } ] },
+        { "type": "cards", "at": 5.64, "title": "الدراهم في حسابك مباشرة",
+          "items": [ { "at": 6.04, "text": "بريدي موب", "sub": "RIP", "icon": "💳", "color": "gaming" },
+                     { "at": 6.56, "text": "CCP", "sub": "بريد الجزائر", "icon": "💳", "color": "yellow" },
+                     { "at": 6.96, "text": "RedotPay", "sub": "USDT", "icon": "💳", "color": "danger" } ] },
+        { "type": "notify", "at": 7.92, "dropAt": 8.4, "title": "إشعار فوري", "head": "طلب جديد 🛒", "body": "310 جوهرة — Free Fire" },
+        { "type": "lockup", "at": 10.32, "cta": "ولّي بائع اليوم", "ctaAt": 10.32, "note": "للبائعين الموثوقين — بدعوة من الإدارة" }
+      ]
+    },
+    {
+      "id": "brand", "title": "كل خدماتك", "vo": "audio/promo/vo5.wav", "voDur": 12.4,
+      "beats": [
+        { "type": "list", "at": 0.0, "title": "خدماتنا",
+          "items": [ { "at": 0.08, "text": "شحن الألعاب", "sub": "جواهر · شدات · كوينز", "icon": "🎮", "color": "gaming" },
+                     { "at": 1.2, "text": "اشتراكات التطبيقات", "sub": "Netflix · YouTube · Spotify", "icon": "▶", "color": "subs" },
+                     { "at": 2.88, "text": "الحسابات", "sub": "ألعاب وتطبيقات", "icon": "👤", "color": "accounts" },
+                     { "at": 4.0, "text": "العملات الرقمية", "sub": "USDT وغيرها", "icon": "₿", "color": "p2p" },
+                     { "at": 5.36, "text": "خدمات أخرى", "sub": "بطاقات هدايا · تراخيص · VPN", "icon": "✦", "color": "other" } ] },
+        { "type": "words", "at": 6.8, "text": "كل هذا…", "color": "violet" },
+        { "type": "logo", "at": 8.08 },
+        { "type": "lockup", "at": 9.04, "cta": "حمّل التطبيق درك", "ctaAt": 10.96 }
+      ]
+    }
+  ]
+}
